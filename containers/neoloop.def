@@ -1,0 +1,39 @@
+Bootstrap: docker
+From: mambaorg/micromamba:1.5.8
+
+# =============================================================================
+#  Apptainer / Singularity image for NeoLoopFinder — a reproducible alternative
+#  to the conda env in 00_setup_login.sh (recommended by the Alliance to avoid
+#  thousands of small conda files on Lustre).
+#
+#  Build on a LOGIN node (has internet):
+#     module load apptainer
+#     export APPTAINER_CACHEDIR=$SCRATCH/.apptainer
+#     apptainer build --fakeroot neoloop.sif containers/neoloop.def
+#
+#  Use inside a SLURM job (replace the `conda activate neoloop` lines):
+#     module load apptainer
+#     SIF=/path/to/neoloop.sif
+#     apptainer exec -B /lustre06,/scratch "$SIF" \
+#         neoloop-caller -O out.txt --assembly a.txt \
+#            --balance-type CNV --protocol insitu --prob 0.95 --nproc 1 \
+#            -H file.mcool::resolutions/25000
+#
+#  Note: this image covers the 'neoloop' environment. EagleC needs TensorFlow
+#  and is kept in its own env (see 10_eaglec_setup_login.sh).
+# =============================================================================
+
+%post
+    micromamba create -y -n neoloop -c conda-forge -c bioconda \
+        "cooler>=0.9,<0.10" matplotlib pyensembl pybigwig intervaltree \
+        rpy2 r-mgcv scikit-learn=1.1.2 joblib=1.1.0 "pomegranate<=0.14.8" pip
+    micromamba run -n neoloop pip install -U neoloop TADLib eaglec
+    micromamba run -n neoloop pip install "setuptools<80"
+    micromamba clean -a -y
+
+%environment
+    export MAMBA_ROOT_PREFIX=/opt/conda
+    export PATH=/opt/conda/envs/neoloop/bin:$PATH
+
+%runscript
+    exec "$@"

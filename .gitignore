@@ -1,0 +1,39 @@
+# =============================================================================
+#  Never commit large data, models, caches or cluster logs to Git.
+#  This repository is CODE ONLY; the pipeline downloads/generates everything else.
+# =============================================================================
+
+# Data & working trees (created under $BASE, but ignore locally too if present)
+data/
+software/
+results/
+
+# Large genomics artifacts
+*.mcool
+*.cool
+*.hic
+*.pkl
+*.npz
+*.bw
+*.bigWig
+*.bedGraph
+*.bed
+*.zip
+EagleC2-models/
+
+# NeoLoopFinder / tool caches
+.cache/
+.eaglec2/
+pyensembl/
+
+# SLURM & run logs
+*.out
+*.err
+slurm-*.out
+*.log
+
+# Python / OS cruft
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
